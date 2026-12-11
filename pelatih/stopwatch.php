@@ -4,8 +4,18 @@ if (!isset($_SESSION['status']) || $_SESSION['status'] != "sudah_login" || ($_SE
     header("location:../login.php"); 
     exit; 
 }
+include '../includes/koneksi.php';
 include '../includes/header.php';
 include '../includes/sidebar.php';
+
+$coach_cabang_id = (int)($_SESSION['cabang'] ?? 0);
+$atlet_list = [];
+$q_atlet = mysqli_query($koneksi, "SELECT id, nama, nia FROM member WHERE cabang_id='$coach_cabang_id' ORDER BY nama ASC");
+if ($q_atlet) {
+    while ($row = mysqli_fetch_assoc($q_atlet)) {
+        $atlet_list[] = $row;
+    }
+}
 ?>
 
 <div class="lg:ml-[220px] pt-14 lg:pt-0 min-h-screen bg-slate-50 flex flex-col">
@@ -200,7 +210,7 @@ include '../includes/sidebar.php';
                     <td class="py-3 px-5 font-mono font-semibold text-cyan-600">${formatTimePlain(lap.split)}</td>
                     <td class="py-3 px-5 font-mono text-slate-600">${formatTimePlain(lap.total)}</td>
                     <td class="py-3 px-5 text-right">
-                        <button class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1.5 rounded font-medium transition-colors" onclick="alert('Fitur simpan lap ke database segera hadir!')">
+                        <button type="button" class="text-xs bg-cyan-50 hover:bg-cyan-100 text-cyan-700 px-3 py-1.5 rounded font-semibold transition-colors" onclick="openSaveModal('${formatTimePlain(lap.split)}', '${formatTimePlain(lap.total)}', ${lapNumber})">
                             Simpan ke Atlet
                         </button>
                     </td>
@@ -220,6 +230,85 @@ include '../includes/sidebar.php';
     btnLap.addEventListener('click', recordLap);
     btnReset.addEventListener('click', resetTimer);
 
+    function openSaveModal(splitStr, totalStr, lapNo) {
+        const chosen = splitStr;
+        const m = chosen.match(/^(\d{2}):(\d{2})\.(\d{2})$/);
+        if (m) {
+            document.getElementById('sw_time_m').value = parseInt(m[1], 10);
+            document.getElementById('sw_time_s').value = parseInt(m[2], 10);
+            document.getElementById('sw_time_ms').value = parseInt(m[3], 10);
+        }
+        document.getElementById('sw_time_preview').textContent = `Lap #${lapNo}: ${splitStr} (Total: ${totalStr})`;
+        document.getElementById('sw_notes').value = `Lap #${lapNo} dari Stopwatch Lapangan (Total ${totalStr})`;
+        document.getElementById('modalSimpanLap').classList.remove('hidden');
+    }
+
+    function closeSaveModal() {
+        document.getElementById('modalSimpanLap').classList.add('hidden');
+    }
 </script>
+
+<!-- Modal Simpan Lap ke Atlet -->
+<div id="modalSimpanLap" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+        <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
+            <h3 class="text-lg font-bold text-slate-900">Simpan Waktu Lap ke Atlet</h3>
+            <button type="button" onclick="closeSaveModal()" class="text-slate-400 hover:text-slate-700 font-bold">&times;</button>
+        </div>
+        <p id="sw_time_preview" class="text-xs font-mono font-bold text-cyan-700 bg-cyan-50 border border-cyan-100 rounded-lg px-3 py-2 mb-4"></p>
+        <form action="pelatih_performa_proses.php" method="POST" class="space-y-4">
+            <input type="hidden" name="record_date" value="<?= date('Y-m-d') ?>">
+            <input type="hidden" id="sw_time_m" name="time_m" value="0">
+            <input type="hidden" id="sw_time_s" name="time_s" value="0">
+            <input type="hidden" id="sw_time_ms" name="time_ms" value="0">
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Pilih Atlet</label>
+                <select name="member_id" required class="w-full border border-slate-200 rounded-lg p-2.5 text-sm">
+                    <option value="">-- Pilih Atlet --</option>
+                    <?php foreach($atlet_list as $at): ?>
+                        <option value="<?= $at['id'] ?>"><?= htmlspecialchars($at['nama']) ?> (<?= htmlspecialchars($at['nia']) ?>)</option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Gaya</label>
+                    <select name="swim_style" class="w-full border border-slate-200 rounded-lg p-2 text-sm">
+                        <option value="Bebas">Bebas</option>
+                        <option value="Dada">Dada</option>
+                        <option value="Punggung">Punggung</option>
+                        <option value="Kupu-kupu">Kupu-kupu</option>
+                        <option value="Ganti">Ganti</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Jarak</label>
+                    <select name="distance" class="w-full border border-slate-200 rounded-lg p-2 text-sm">
+                        <option value="25">25m</option>
+                        <option value="50" selected>50m</option>
+                        <option value="100">100m</option>
+                        <option value="200">200m</option>
+                        <option value="400">400m</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Kolam</label>
+                    <select name="pool_length" class="w-full border border-slate-200 rounded-lg p-2 text-sm">
+                        <option value="25m">25m</option>
+                        <option value="50m" selected>50m</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Catatan</label>
+                <input type="text" id="sw_notes" name="notes" class="w-full border border-slate-200 rounded-lg p-2.5 text-sm">
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="closeSaveModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-lg text-sm">Batal</button>
+                <button type="submit" name="simpan" class="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2.5 rounded-lg text-sm">Simpan Rekor</button>
+            </div>
+        </form>
+    </div>
+</div>
 
 <?php include '../includes/footer.php'; ?>

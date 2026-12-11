@@ -1,6 +1,6 @@
 <?php
-session_start();
 include '../includes/koneksi.php';
+require_role(['pelatih', 'coach'], true);
 
 if(isset($_POST['simpan_presensi'])){
     $tanggal = mysqli_real_escape_string($koneksi, $_POST['tanggal']);

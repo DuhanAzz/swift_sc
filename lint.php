@@ -1,4 +1,8 @@
 <?php
+if (php_sapi_name() !== 'cli') {
+    http_response_code(403);
+    exit('CLI only');
+}
 $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator('.'));
 $has_error = false;
 foreach ($files as $file) {

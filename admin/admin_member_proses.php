@@ -10,8 +10,9 @@ if (isset($_POST['approve'])) {
     $pending_id = bersihkan_input($_POST['id']);
 
     try {
+        $admin_pool_id = (int)($_SESSION['pool_id'] ?? 0);
         // 1. Ambil data dari calon_member
-        $query_calon = "SELECT * FROM calon_member WHERE id = '$pending_id'";
+        $query_calon = "SELECT * FROM calon_member WHERE id = '$pending_id'" . ($admin_pool_id > 0 ? " AND cabang_id = '$admin_pool_id'" : "");
         $res_calon = mysqli_query($koneksi, $query_calon);
         
         if ($res_calon && mysqli_num_rows($res_calon) > 0) {
@@ -75,8 +76,9 @@ if (isset($_POST['approve'])) {
     $member_id = bersihkan_input($_GET['id']);
     
     try {
-        // Cek status saat ini
-        $q_cek = mysqli_query($koneksi, "SELECT * FROM member WHERE id = '$member_id'");
+        $admin_pool_id = (int)($_SESSION['pool_id'] ?? 0);
+        // Cek status saat ini (pastikan cabang sesuai)
+        $q_cek = mysqli_query($koneksi, "SELECT * FROM member WHERE id = '$member_id'" . ($admin_pool_id > 0 ? " AND cabang_id = '$admin_pool_id'" : ""));
         if ($q_cek && mysqli_num_rows($q_cek) > 0) {
             $member_data = mysqli_fetch_assoc($q_cek);
             
@@ -85,10 +87,11 @@ if (isset($_POST['approve'])) {
                 $q_upd = mysqli_query($koneksi, "UPDATE member SET payment_status = 'Paid' WHERE id = '$member_id'");
                 
                 if ($q_upd) {
-                    // Masukkan ke Arus Kas (Pendaftaran 100.000)
+                    // Masukkan ke Arus Kas sesuai biaya_pendaftaran member
                     $admin_id = intval($_SESSION['user_id'] ?? 0);
                     $cabang_id = intval($member_data['cabang_id'] ?? 0);
-                    $nominal_pendaftaran = 100000;
+                    $nominal_pendaftaran = intval($member_data['biaya_pendaftaran'] ?? 0);
+                    if ($nominal_pendaftaran <= 0) $nominal_pendaftaran = 100000;
                     $nama_atlet = mysqli_real_escape_string($koneksi, $member_data['nama']);
                     $ket_kas = "Biaya Pendaftaran a/n " . $nama_atlet;
                     $tgl_sekarang = date('Y-m-d');
@@ -108,16 +111,18 @@ if (isset($_POST['approve'])) {
         exit;
     }
 } elseif (isset($_POST['action'])) {
+    $admin_pool_id = (int)($_SESSION['pool_id'] ?? 0);
+    $cabang_guard = $admin_pool_id > 0 ? " AND cabang_id = '$admin_pool_id'" : "";
     if ($_POST['action'] === 'edit_sekolah' && isset($_POST['member_id']) && isset($_POST['sekolah'])) {
         $member_id = intval($_POST['member_id']);
         $sekolah = mysqli_real_escape_string($koneksi, $_POST['sekolah']);
-        mysqli_query($koneksi, "UPDATE member SET sekolah = '$sekolah' WHERE id = '$member_id'");
+        mysqli_query($koneksi, "UPDATE member SET sekolah = '$sekolah' WHERE id = '$member_id'$cabang_guard");
         header("location:admin_member.php?pesan=sukses_edit");
         exit;
     } elseif ($_POST['action'] === 'mutasi_pelatih' && isset($_POST['member_id']) && isset($_POST['pelatih_id'])) {
         $member_id = intval($_POST['member_id']);
         $pelatih_id = intval($_POST['pelatih_id']);
-        mysqli_query($koneksi, "UPDATE member SET pelatih_id = '$pelatih_id' WHERE id = '$member_id'");
+        mysqli_query($koneksi, "UPDATE member SET pelatih_id = '$pelatih_id' WHERE id = '$member_id'$cabang_guard");
         header("location:admin_member.php?pesan=sukses_mutasi");
         exit;
     } else {

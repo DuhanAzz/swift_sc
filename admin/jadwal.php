@@ -50,8 +50,16 @@ include '../includes/koneksi.php';
                             </div>
                         </div>
                         <div class="mb-4">
-                            <label class="block text-xs font-bold text-gray-500 mb-2">Lokasi / Kolam</label>
-                            <input type="text" name="lokasi" placeholder="Misal: Kolam Renang Tirtomoyo" class="bg-gray-50 border border-[#E8E8EF] text-sm rounded-lg block w-full p-2.5" required>
+                            <label class="block text-xs font-bold text-gray-500 mb-2">Cabang / Kolam</label>
+                            <?php 
+                            $admin_pool_id = (int)($_SESSION['pool_id'] ?? 0);
+                            $q_cab_opt = mysqli_query($koneksi, "SELECT id, nama_cabang FROM cabang" . ($admin_pool_id > 0 ? " WHERE id='$admin_pool_id'" : "") . " ORDER BY nama_cabang ASC");
+                            ?>
+                            <select name="cabang_id" class="bg-gray-50 border border-[#E8E8EF] text-sm rounded-lg block w-full p-2.5" required>
+                                <?php if($q_cab_opt) { while($cb = mysqli_fetch_assoc($q_cab_opt)) { ?>
+                                    <option value="<?= $cb['id'] ?>"><?= htmlspecialchars($cb['nama_cabang']) ?></option>
+                                <?php } } ?>
+                            </select>
                         </div>
                         <div class="mb-5">
                             <label class="block text-xs font-bold text-gray-500 mb-2">Fokus Program (Opsional)</label>
@@ -78,7 +86,11 @@ include '../includes/koneksi.php';
                         <tbody class="divide-y divide-gray-100">
                             <?php
                             $jadwalArray = [];
-                            $q = mysqli_query($koneksi, "SELECT * FROM jadwal");
+                            $q_j_sql = "SELECT * FROM jadwal";
+                            if ($admin_pool_id > 0) {
+                                $q_j_sql .= " WHERE cabang_id = '$admin_pool_id'";
+                            }
+                            $q = mysqli_query($koneksi, $q_j_sql);
                             if($q) {
                                 while($row = mysqli_fetch_assoc($q)) {
                                     $jadwalArray[] = $row;

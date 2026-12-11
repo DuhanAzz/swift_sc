@@ -15,7 +15,8 @@ if (isset($_SESSION['status']) && $_SESSION['status'] == "sudah_login") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Swift SC — Login</title>
-    <link rel="icon" type="image/png" href="assets/favicon.png?v=<?= time() ?>">
+    <?php $assetVer = @filemtime(__DIR__ . '/assets/logo.png') ?: '1'; ?>
+    <link rel="icon" type="image/png" href="assets/favicon.png?v=<?= $assetVer ?>">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
@@ -40,7 +41,7 @@ if (isset($_SESSION['status']) && $_SESSION['status'] == "sudah_login") {
         <div class="text-center mb-8 flex flex-col items-center">
             <a href="index.php" class="inline-flex items-center gap-3 mb-4">
                 <div class="w-32 h-32 flex items-center justify-center">
-                    <img src="assets/logo.png?v=<?= time() ?>" alt="Swift SC" class="w-full h-full object-contain" onerror="this.onerror=null; this.outerHTML='<div class=\'w-16 h-16 rounded-full bg-cyan-600 flex items-center justify-center\'><svg class=\'w-8 h-8 text-white\' fill=\'none\' stroke=\'currentColor\' viewBox=\'0 0 24 24\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2.5\' d=\'M13 10V3L4 14h7v7l9-11h-7z\'></path></svg></div>';">
+                    <img src="assets/logo.png?v=<?= $assetVer ?>" alt="Swift SC" class="w-full h-full object-contain" onerror="this.onerror=null; this.outerHTML='<div class=\'w-16 h-16 rounded-full bg-cyan-600 flex items-center justify-center\'><svg class=\'w-8 h-8 text-white\' fill=\'none\' stroke=\'currentColor\' viewBox=\'0 0 24 24\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2.5\' d=\'M13 10V3L4 14h7v7l9-11h-7z\'></path></svg></div>';">
                 </div>
             </a>
             <h1 class="text-xl font-bold text-slate-900">Log in to Swift SC</h1>

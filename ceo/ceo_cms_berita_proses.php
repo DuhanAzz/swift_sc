@@ -1,5 +1,6 @@
 <?php
 include '../includes/koneksi.php';
+require_role(['ceo'], true);
 
 $uploadDir = __DIR__ . '/../admin/uploads/';
 if (!is_dir($uploadDir)) { mkdir($uploadDir, 0777, true); }

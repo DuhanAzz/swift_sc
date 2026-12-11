@@ -1,10 +1,13 @@
 <?php
-session_start();
 include '../includes/koneksi.php';
+require_role(['pelatih', 'coach'], true);
 
 if(isset($_POST['simpan_presensi'])){
     $tanggal = mysqli_real_escape_string($koneksi, $_POST['tanggal']);
-    $status_array = $_POST['status'];
+    $status_array = $_POST['status'] ?? [];
+    if (!is_array($status_array)) {
+        header("location:pelatih_absensi.php?pesan=gagal"); exit;
+    }
     $coach_cabang_id = $_SESSION['cabang'] ?? '';
     $recorded_by = $_SESSION['user_id'] ?? 0;
     

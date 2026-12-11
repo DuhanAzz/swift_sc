@@ -2,12 +2,16 @@
 session_start();
 header('Content-Type: application/json');
 
-if (!isset($_SESSION['role']) || $_SESSION['role'] != 'pelatih') {
+$role = strtolower($_SESSION['role'] ?? '');
+if (!isset($_SESSION['status']) || $_SESSION['status'] !== 'sudah_login' || !in_array($role, ['pelatih', 'coach', 'admin', 'ceo'], true)) {
+    http_response_code(403);
     echo json_encode(['error' => 'Unauthorized']);
     exit;
 }
 
 include '../includes/koneksi.php';
+
+$user_cabang_id = (int)($_SESSION['cabang'] ?? ($_SESSION['pool_id'] ?? 0));
 
 $action = $_GET['action'] ?? '';
 
@@ -21,6 +25,15 @@ if ($action == 'get_trend') {
         exit;
     }
     
+    // Verifikasi kepemilikan cabang untuk role non-CEO
+    if ($role !== 'ceo' && $user_cabang_id > 0) {
+        $q_own = mysqli_query($koneksi, "SELECT id FROM member WHERE id = $atlet_id AND cabang_id = $user_cabang_id LIMIT 1");
+        if (!$q_own || mysqli_num_rows($q_own) === 0) {
+            echo json_encode(['error' => 'Akses ditolak untuk atlet cabang lain']);
+            exit;
+        }
+    }
+
     // Ambil performa lomba
     $query = "SELECT p.id, p.waktu_ms, p.waktu_formatted, p.tanggal_rekor, p.jarak, p.lintasan,
                      COALESCE(e.nama_event, 'Latihan/Time Trial') as nama_event

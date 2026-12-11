@@ -41,7 +41,7 @@ if ($member_id):
         }
         
         // Ambil Evaluasi Terakhir
-        $q_eval = mysqli_query($koneksi, "SELECT e.*, p.nama as nama_pelatih FROM evaluasi_kualitatif e LEFT JOIN member p ON e.pelatih_id = p.id WHERE e.member_id = $member_id ORDER BY e.tanggal_evaluasi DESC LIMIT 1");
+        $q_eval = mysqli_query($koneksi, "SELECT e.*, COALESCE(p.username, 'Pelatih') as nama_pelatih FROM evaluasi_kualitatif e LEFT JOIN users p ON e.pelatih_id = p.id WHERE e.member_id = $member_id ORDER BY e.tanggal_evaluasi DESC LIMIT 1");
         $eval = mysqli_fetch_assoc($q_eval);
         
         // Hitung Kehadiran (3 Bulan Terakhir)

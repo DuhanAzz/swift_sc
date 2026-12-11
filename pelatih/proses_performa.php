@@ -1,6 +1,6 @@
 <?php
-session_start();
 include '../includes/koneksi.php';
+require_role(['pelatih', 'coach'], true);
 
 // PROSES TAMBAH REKOR BARU
 if(isset($_POST['tambah'])){

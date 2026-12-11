@@ -1,7 +1,7 @@
 <?php
 session_start();
-// Proteksi: Hanya user yang login yang boleh mengakses
-if (!isset($_SESSION['role'])) {
+// Proteksi: Hanya admin atau ceo yang boleh mengakses
+if (!isset($_SESSION['status']) || $_SESSION['status'] != 'sudah_login' || !in_array(strtolower($_SESSION['role'] ?? ''), ['admin', 'ceo'], true)) {
     header("Location: ../login.php");
     exit;
 }
@@ -25,7 +25,7 @@ if (isset($_POST['tambah'])) {
             if (in_array($ext, $allowed)) {
                 $foto_name = uniqid('coach_') . '.' . $ext;
                 if (move_uploaded_file($_FILES['foto']['tmp_name'], 'uploads/' . $foto_name)) {
-                    $foto = 'uploads/' . $foto_name;
+                    $foto = $foto_name;
                 }
             }
         } else {
@@ -57,7 +57,7 @@ if (isset($_POST['edit'])) {
             if (in_array($ext, $allowed)) {
                 $foto_name = uniqid('coach_') . '.' . $ext;
                 if (move_uploaded_file($_FILES['foto']['tmp_name'], 'uploads/' . $foto_name)) {
-                    mysqli_query($koneksi, "UPDATE pelatih SET foto='uploads/$foto_name' WHERE id='$id'");
+                    mysqli_query($koneksi, "UPDATE pelatih SET foto='$foto_name' WHERE id='$id'");
                 }
             }
         } else {
@@ -70,7 +70,7 @@ if (isset($_POST['edit'])) {
 
 // Logika Hapus Pelatih
 if (isset($_GET['hapus'])) {
-    $id = $_GET['hapus'];
+    $id = (int)$_GET['hapus'];
     mysqli_query($koneksi, "DELETE FROM pelatih WHERE id='$id'");
     header("Location: manage_pelatih.php");
     exit;

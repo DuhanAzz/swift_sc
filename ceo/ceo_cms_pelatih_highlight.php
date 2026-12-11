@@ -48,7 +48,8 @@ include '../includes/koneksi.php';
 
             if(count($coachesArray) > 0) {
                 foreach($coachesArray as $data) {
-                    $foto_pelatih = (!empty($data['foto']) && file_exists("../admin/" . $data['foto'])) ? "../admin/" . $data['foto'] : "https://ui-avatars.com/api/?name=" . urlencode($data['nama']) . "&background=0f172a&color=fff&size=256";
+                    $clean_foto = resolve_upload_file($data['foto'] ?? '');
+                    $foto_pelatih = $clean_foto ? "../admin/uploads/" . $clean_foto : "https://ui-avatars.com/api/?name=" . urlencode($data['nama']) . "&background=0f172a&color=fff&size=256";
                     $is_highlighted = isset($data['is_highlighted']) && $data['is_highlighted'] == 1;
             ?>
             <div class="bg-white rounded-2xl shadow-sm border <?= $is_highlighted ? 'border-teal-400 ring-2 ring-teal-100' : 'border-gray-100' ?> overflow-hidden relative">

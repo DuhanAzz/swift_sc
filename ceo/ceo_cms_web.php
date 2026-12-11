@@ -9,10 +9,11 @@ include '../includes/koneksi.php';
 // PROSES LOGO
 if(isset($_POST['simpan_logo'])) {
     if(isset($_FILES['logo_web']) && $_FILES['logo_web']['error'] == 0){
-        $ext = strtolower(pathinfo($_FILES['logo_web']['name'], PATHINFO_EXTENSION));
-        if(in_array($ext, ['png', 'jpg', 'jpeg', 'webp'])) {
+        if(validasi_gambar($_FILES['logo_web'])) {
             move_uploaded_file($_FILES['logo_web']['tmp_name'], '../assets/logo.png');
             header("Location: ceo_cms_web.php?pesan=sukses&tab=hero"); exit;
+        } else {
+            header("Location: ceo_cms_web.php?pesan=gagal&msg=FormatLogoTidakValid&tab=hero"); exit;
         }
     }
 }
@@ -71,17 +72,24 @@ if(isset($_POST['tambah_slider'])) {
     $urutan = (int)$_POST['urutan'];
     $gambar = '';
     if(isset($_FILES['gambar']) && $_FILES['gambar']['error'] == 0){
-        $ext = pathinfo($_FILES['gambar']['name'], PATHINFO_EXTENSION);
-        $gambar = 'slider_' . time() . '.' . $ext;
-        move_uploaded_file($_FILES['gambar']['tmp_name'], '../admin/uploads/' . $gambar);
+        if(validasi_gambar($_FILES['gambar'])) {
+            $ext = strtolower(pathinfo($_FILES['gambar']['name'], PATHINFO_EXTENSION));
+            $gambar = 'slider_' . time() . '.' . $ext;
+            move_uploaded_file($_FILES['gambar']['tmp_name'], '../admin/uploads/' . $gambar);
+        } else {
+            header("Location: ceo_cms_web.php?pesan=gagal&msg=FormatGambarTidakValid&tab=slider"); exit;
+        }
     }
     mysqli_query($koneksi, "INSERT INTO slider (gambar, caption, urutan, status) VALUES ('$gambar', '$caption', '$urutan', 'Aktif')");
     header("Location: ceo_cms_web.php?pesan=sukses&tab=slider"); exit;
 }
 if(isset($_GET['hapus_slider'])) {
-    $id = $_GET['hapus_slider'];
-    $gambar = $_GET['g'];
-    if($gambar && file_exists('../admin/uploads/'.$gambar)) { unlink('../admin/uploads/'.$gambar); }
+    $id = (int)$_GET['hapus_slider'];
+    $q_s = mysqli_query($koneksi, "SELECT gambar FROM slider WHERE id='$id' LIMIT 1");
+    if($q_s && $r_s = mysqli_fetch_assoc($q_s)) {
+        $gambar = basename($r_s['gambar'] ?? '');
+        if($gambar && file_exists('../admin/uploads/'.$gambar)) { @unlink('../admin/uploads/'.$gambar); }
+    }
     mysqli_query($koneksi, "DELETE FROM slider WHERE id='$id'");
     header("Location: ceo_cms_web.php?pesan=sukses&tab=slider"); exit;
 }

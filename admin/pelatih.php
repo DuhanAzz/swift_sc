@@ -78,8 +78,8 @@ include '../includes/koneksi.php';
                                 <?= $data['total_anak_didik']; ?> Atlet
                             </span>
                         </td>
-                        <td class="px-6 py-4"><span class="bg-indigo-100 text-indigo-800 text-xs font-medium px-2.5 py-0.5 rounded border border-indigo-400"><?= htmlspecialchars($data['sertifikasi']); ?></span></td>
-                        <td class="px-6 py-4"><?= htmlspecialchars($data['jabatan']); ?></td>
+                        <td class="px-6 py-4"><span class="bg-indigo-100 text-indigo-800 text-xs font-medium px-2.5 py-0.5 rounded border border-indigo-400"><?= htmlspecialchars(!empty($data['lisensi']) ? $data['lisensi'] : ($data['sertifikasi'] ?? '-')); ?></span></td>
+                        <td class="px-6 py-4"><?= htmlspecialchars(!empty($data['no_hp']) ? $data['no_hp'] : ($data['jabatan'] ?? '-')); ?></td>
                         <td class="px-6 py-4 font-semibold text-indigo-700"><?= htmlspecialchars($data['nama_kolam'] ?? $data['cabang']); ?></td>
                         <td class="px-6 py-4 text-center">
                             <div class="flex items-center justify-center gap-2">

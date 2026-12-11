@@ -60,21 +60,21 @@ if($q_atlet) {
                     <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Pilih Atlet</label>
                     <select name="member_id" class="w-full bg-slate-50 border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-blue-500 focus:border-blue-500 block p-3" required>
                         <option value="">-- Sentuh untuk memilih atlet --</option>
-                        <?php foreach($atlet_list as $a): ?>
-                            <option value="<?= $a['id'] ?>"><?= htmlspecialchars($a['nama']) ?> (<?= htmlspecialchars($a['nisn'] ?? 'NEW') ?>)</option>
+                        <?php foreach($atlet_list as $at): ?>
+                            <option value="<?= $at['id'] ?>"><?= htmlspecialchars($at['nama']) ?> (<?= htmlspecialchars($at['nia'] ?? 'NEW') ?>)</option>
                         <?php endforeach; ?>
                     </select>
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Gaya Renang</label>
                         <select name="swim_style" class="w-full bg-slate-50 border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-blue-500 focus:border-blue-500 block p-3" required>
-                            <option value="Bebas (Freestyle)">Bebas</option>
-                            <option value="Dada (Breaststroke)">Dada</option>
-                            <option value="Punggung (Backstroke)">Punggung</option>
-                            <option value="Kupu-kupu (Butterfly)">Kupu-kupu</option>
-                            <option value="Ganti (IM)">Ganti (IM)</option>
+                            <option value="Bebas">Bebas (Freestyle)</option>
+                            <option value="Dada">Dada (Breaststroke)</option>
+                            <option value="Punggung">Punggung (Backstroke)</option>
+                            <option value="Kupu-kupu">Kupu-kupu (Butterfly)</option>
+                            <option value="Ganti">Ganti (IM)</option>
                         </select>
                     </div>
                     <div>
@@ -87,6 +87,13 @@ if($q_atlet) {
                             <option value="400">400m</option>
                             <option value="800">800m</option>
                             <option value="1500">1500m</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Tipe Kolam</label>
+                        <select name="pool_length" class="w-full bg-slate-50 border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-blue-500 focus:border-blue-500 block p-3" required>
+                            <option value="25m">Short Course (25m)</option>
+                            <option value="50m" selected>Long Course (50m)</option>
                         </select>
                     </div>
                 </div>

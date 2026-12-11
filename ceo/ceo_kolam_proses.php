@@ -1,5 +1,6 @@
 <?php
 include '../includes/koneksi.php';
+require_role(['ceo'], true);
 
 if(isset($_POST['tambah'])){
     $nama_cabang = mysqli_real_escape_string($koneksi, $_POST['nama_cabang']);
@@ -31,12 +32,12 @@ if(isset($_GET['hapus'])){
     
     // (Opsional) jika mau hapus foto lama saat cabang dihapus CEO
     // Meskipun upload fotonya dari Admin
-    $upload_dir = '../uploads/';
+    $upload_dir = '../admin/uploads/';
     $q_info = mysqli_query($koneksi, "SELECT foto FROM cabang WHERE id='$id'");
     if ($q_info && $row = mysqli_fetch_assoc($q_info)) {
-        $foto_lama = $row['foto'];
+        $foto_lama = basename($row['foto'] ?? '');
         if (!empty($foto_lama) && file_exists($upload_dir . $foto_lama)) {
-            unlink($upload_dir . $foto_lama);
+            @unlink($upload_dir . $foto_lama);
         }
     }
     

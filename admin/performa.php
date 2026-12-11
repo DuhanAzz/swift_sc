@@ -50,7 +50,13 @@ include '../includes/koneksi.php';
                 <tbody>
                     <?php
                     $performaArray = [];
-                    $q_perf = mysqli_query($koneksi, "SELECT p.*, m.nama as nama_atlet FROM performa p LEFT JOIN member m ON p.member_id = m.id ORDER BY p.tanggal_rekor DESC, p.id DESC");
+                    $admin_pool_id = (int)($_SESSION['pool_id'] ?? 0);
+                    $perf_sql = "SELECT p.*, m.nama as nama_atlet FROM performa p LEFT JOIN member m ON p.member_id = m.id";
+                    if ($admin_pool_id > 0) {
+                        $perf_sql .= " WHERE p.cabang_id = '$admin_pool_id'";
+                    }
+                    $perf_sql .= " ORDER BY p.tanggal_rekor DESC, p.id DESC";
+                    $q_perf = mysqli_query($koneksi, $perf_sql);
                     if($q_perf) {
                         while($row = mysqli_fetch_assoc($q_perf)) {
                             $performaArray[] = $row;

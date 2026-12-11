@@ -1,5 +1,6 @@
 <?php
 include '../includes/koneksi.php';
+require_role(['ceo'], true);
 
 if(isset($_POST['toggle_highlight'])){
     $id = mysqli_real_escape_string($koneksi, $_POST['id']);

@@ -1,9 +1,6 @@
 <?php
-session_start();
-if (!isset($_SESSION['status']) || $_SESSION['status'] != "sudah_login" || $_SESSION['role'] != "admin") { 
-    exit("Unauthorized access");
-}
 include '../includes/koneksi.php';
+require_role(['ceo'], true);
 
 // PROSES TAMBAH PENGGUNA BARU
 if(isset($_POST['tambah'])){

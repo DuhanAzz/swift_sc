@@ -22,7 +22,8 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pendaftaran Atlet | Swift SC</title>
-    <link rel="icon" type="image/png" href="assets/favicon.png?v=<?= time() ?>">
+    <?php $assetVer = @filemtime(__DIR__ . '/assets/logo.png') ?: '1'; ?>
+    <link rel="icon" type="image/png" href="assets/favicon.png?v=<?= $assetVer ?>">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
@@ -47,7 +48,7 @@ try {
         <div class="text-center mb-6 flex flex-col items-center">
             <a href="index.php" class="inline-flex items-center gap-3 mb-4">
                 <div class="w-32 h-32 flex items-center justify-center">
-                    <img src="assets/logo.png?v=<?= time() ?>" alt="Swift SC" class="w-full h-full object-contain" onerror="this.onerror=null; this.outerHTML='<div class=\'w-16 h-16 rounded-full bg-cyan-600 flex items-center justify-center\'><svg class=\'w-8 h-8 text-white\' fill=\'none\' stroke=\'currentColor\' viewBox=\'0 0 24 24\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2.5\' d=\'M13 10V3L4 14h7v7l9-11h-7z\'></path></svg></div>';">
+                    <img src="assets/logo.png?v=<?= $assetVer ?>" alt="Swift SC" class="w-full h-full object-contain" onerror="this.onerror=null; this.outerHTML='<div class=\'w-16 h-16 rounded-full bg-cyan-600 flex items-center justify-center\'><svg class=\'w-8 h-8 text-white\' fill=\'none\' stroke=\'currentColor\' viewBox=\'0 0 24 24\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2.5\' d=\'M13 10V3L4 14h7v7l9-11h-7z\'></path></svg></div>';">
                 </div>
             </a>
             <h1 class="text-2xl font-bold text-slate-900">Formulir Pendaftaran</h1>
@@ -135,7 +136,7 @@ try {
                                 class="w-4 h-4 text-cyan-600 border-slate-300 rounded focus:ring-cyan-500 cursor-pointer">
                         </div>
                         <div class="text-xs text-slate-500 leading-relaxed group-hover:text-slate-700 transition-colors">
-                            Saya menyatakan bahwa seluruh data yang diisi adalah benar, dan saya bersedia mematuhi seluruh <a href="#" class="text-cyan-600 font-semibold hover:underline">Syarat & Ketentuan</a> serta peraturan tata tertib yang berlaku di Swift Swimming Club.
+                            Saya menyatakan bahwa seluruh data yang diisi adalah benar, dan saya bersedia mematuhi seluruh <button type="button" onclick="document.getElementById('modalSyarat').classList.remove('hidden')" class="text-cyan-600 font-semibold hover:underline">Syarat & Ketentuan</button> serta peraturan tata tertib yang berlaku di Swift Swimming Club.
                         </div>
                     </label>
                 </div>
@@ -212,5 +213,25 @@ try {
         });
     </script>
     <?php include_once __DIR__ . '/includes/swal_helper.php'; ?>
+
+    <!-- Modal Syarat & Ketentuan -->
+    <div id="modalSyarat" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) this.classList.add('hidden')">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-lg font-bold text-slate-900">Syarat & Ketentuan Pendaftaran</h3>
+                <button type="button" onclick="document.getElementById('modalSyarat').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 font-bold text-xl">&times;</button>
+            </div>
+            <ol class="list-decimal list-inside space-y-2.5 text-sm text-slate-600 leading-relaxed">
+                <li>Peserta wajib mengisi data identitas diri dan asal sekolah dengan benar.</li>
+                <li>Peserta berusia minimal 4 tahun untuk kelas Pemula/Reguler dan dalam kondisi sehat jasmani.</li>
+                <li>Pembayaran biaya pendaftaran dan iuran bulanan dilakukan setelah data diverifikasi oleh Admin cabang.</li>
+                <li>Peserta wajib mematuhi jadwal latihan, tata tertib kolam renang, serta arahan pelatih demi keselamatan bersama.</li>
+                <li>Data yang dikirimkan hanya digunakan untuk keperluan administrasi dan pembinaan atlet di Swift Swimming Club.</li>
+            </ol>
+            <div class="mt-6 text-right">
+                <button type="button" onclick="document.getElementById('modalSyarat').classList.add('hidden')" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-5 rounded-lg text-sm">Mengerti</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

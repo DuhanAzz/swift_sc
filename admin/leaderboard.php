@@ -9,9 +9,9 @@ include '../includes/sidebar.php';
 include '../includes/koneksi.php';
 
 // Menangkap filter dari URL (jika ada), jika tidak ada set default ke Gaya Bebas, 50m, Long Course
-$filter_style = isset($_GET['style']) ? $_GET['style'] : 'Bebas';
-$filter_distance = isset($_GET['distance']) ? $_GET['distance'] : '50';
-$filter_pool = isset($_GET['pool']) ? $_GET['pool'] : '50m';
+$filter_style = mysqli_real_escape_string($koneksi, $_GET['style'] ?? 'Bebas');
+$filter_distance = mysqli_real_escape_string($koneksi, $_GET['distance'] ?? '50');
+$filter_pool = mysqli_real_escape_string($koneksi, $_GET['pool'] ?? '50m');
 ?>
 
 <div class="lg:ml-[220px] pt-16 lg:pt-0 min-h-screen">

@@ -70,11 +70,12 @@ try {
 // Fetch Pelatih
 $pelatihData = [];
 try {
-    $q_pelatih = mysqli_query($koneksi, "SELECT * FROM pelatih ORDER BY is_highlighted DESC, id ASC LIMIT 8");
+    $q_pelatih = mysqli_query($koneksi, "SELECT * FROM pelatih ORDER BY is_highlighted DESC, id ASC LIMIT 16");
     while($row = mysqli_fetch_assoc($q_pelatih)) {
         $pelatihData[] = $row;
     }
 } catch (\Exception $e) {}
+$assetVer = @filemtime(__DIR__ . '/assets/logo.png') ?: '1';
 ?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -82,7 +83,11 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Swift SC - <?= htmlspecialchars($cmsData['hero_title']) ?></title>
-    <link rel="icon" type="image/png" href="assets/favicon.png?v=<?= time() ?>">
+    <meta name="description" content="<?= htmlspecialchars($cmsData['hero_desc']) ?>">
+    <meta property="og:title" content="Swift Swimming Club - <?= htmlspecialchars($cmsData['hero_title']) ?>">
+    <meta property="og:description" content="<?= htmlspecialchars($cmsData['hero_desc']) ?>">
+    <meta property="og:image" content="https://swiftswimclub.id/assets/logo.png?v=<?= $assetVer ?>">
+    <link rel="icon" type="image/png" href="assets/favicon.png?v=<?= $assetVer ?>">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
@@ -115,7 +120,7 @@ try {
             <div class="flex items-center justify-between h-16 md:h-20">
                 <a href="index.php" class="flex items-center">
                     <div class="w-16 h-16 md:w-20 md:h-20 flex items-center justify-center">
-                        <img src="assets/logo.png?v=<?= time() ?>" alt="Swift SC Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.outerHTML='<span class=\'font-bold text-xl tracking-tight italic text-black\'>SWIFT</span>';">
+                        <img src="assets/logo.png?v=<?= $assetVer ?>" alt="Swift SC Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.outerHTML='<span class=\'font-bold text-xl tracking-tight italic text-black\'>SWIFT</span>';">
                     </div>
                 </a>
                 <nav class="hidden lg:flex items-center gap-8">
@@ -181,7 +186,8 @@ try {
                 <div class="relative h-[400px] lg:h-[550px] rounded-[2rem] overflow-hidden shadow-2xl group border border-[#374151]/50 /50">
                     <div id="heroSlider" class="w-full h-full relative">
                         <?php foreach($sliders as $idx => $sld): 
-                            $imgSrc = !empty($sld['gambar']) && file_exists('admin/uploads/'.$sld['gambar']) ? 'admin/uploads/'.$sld['gambar'] : 'https://images.unsplash.com/photo-1572334057861-6d72dbb688d2?auto=format&fit=crop&w=1200&q=80';
+                            $cleanSlide = resolve_upload_file($sld['gambar'] ?? '');
+                            $imgSrc = $cleanSlide ? 'admin/uploads/'.$cleanSlide : 'https://images.unsplash.com/photo-1572334057861-6d72dbb688d2?auto=format&fit=crop&w=1200&q=80';
                         ?>
                         <div class="hero-slide absolute inset-0 w-full h-full <?= $idx === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0' ?>">
                             <img src="<?= $imgSrc ?>" alt="Slide" class="w-full h-full object-cover">
@@ -218,12 +224,20 @@ try {
             
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="beritaGrid">
                 <?php if(count($beritaData) > 0): foreach($beritaData as $i => $b): 
-                    $bImg = !empty($b['gambar']) && file_exists('admin/'.$b['gambar']) ? 'admin/'.$b['gambar'] : 'https://images.unsplash.com/photo-1572334057861-6d72dbb688d2?w=800&q=80';
+                    $cleanNews = resolve_upload_file($b['gambar'] ?? '');
+                    $bImg = $cleanNews ? 'admin/uploads/'.$cleanNews : (file_exists('admin/uploads/default_news.jpg') ? 'admin/uploads/default_news.jpg' : 'https://images.unsplash.com/photo-1572334057861-6d72dbb688d2?w=800&q=80');
                     $hiddenClass = $i > 2 ? 'hidden berita-hidden' : '';
+                    $bPayload = htmlspecialchars(json_encode([
+                        'judul' => $b['judul'],
+                        'kategori' => $b['kategori'],
+                        'tanggal' => date('d M Y', strtotime($b['tanggal'])),
+                        'isi' => $b['isi'],
+                        'gambar' => $bImg
+                    ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, 'UTF-8');
                 ?>
-                <div class="bg-[#111928]  border border-[#374151]  rounded-[2rem] overflow-hidden hover:border-[#005A70]/50 :border-[#005A70]/50 transition-all duration-300 shadow-sm hover:shadow-2xl group flex flex-col <?= $hiddenClass ?>">
+                <div onclick="openBeritaModal(<?= $bPayload ?>)" class="cursor-pointer bg-[#111928] border border-[#374151] rounded-[2rem] overflow-hidden hover:border-[#005A70]/50 transition-all duration-300 shadow-sm hover:shadow-2xl group flex flex-col <?= $hiddenClass ?>">
                     <div class="h-56 overflow-hidden relative">
-                        <img src="<?= $bImg ?>" alt="<?= htmlspecialchars($b['judul']) ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <img src="<?= htmlspecialchars($bImg) ?>" alt="<?= htmlspecialchars($b['judul']) ?>" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60"></div>
                         <div class="absolute top-4 left-4 bg-[#008AAB]/90 backdrop-blur text-white text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider shadow-lg"><?= htmlspecialchars($b['kategori']) ?></div>
                     </div>
@@ -232,7 +246,7 @@ try {
                         <h3 class="text-white  font-bold text-xl mb-3 leading-snug line-clamp-2 group-hover:text-[#008AAB] :text-[#00A7D1] transition-colors"><?= htmlspecialchars($b['judul']) ?></h3>
                         <p class="text-gray-300  text-sm line-clamp-3 mb-6 leading-relaxed"><?= strip_tags($b['isi']) ?></p>
                         <div class="mt-auto">
-                            <span class="inline-flex items-center gap-2 text-[#008AAB]  text-sm font-bold group-hover:gap-3 transition-all duration-300">Baca selengkapnya <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg></span>
+                            <button type="button" class="inline-flex items-center gap-2 text-[#008AAB] text-sm font-bold group-hover:gap-3 transition-all duration-300">Baca selengkapnya <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg></button>
                         </div>
                     </div>
                 </div>
@@ -436,10 +450,14 @@ try {
             
             <div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-10">
                 <?php if(count($pelatihData) > 0): foreach($pelatihData as $idx => $p): 
-                    $fMain = (!empty($p['foto']) && file_exists('admin/uploads/'.$p['foto'])) ? 'admin/uploads/'.$p['foto'] : "https://ui-avatars.com/api/?name=".urlencode($p['nama'])."&background=e0e7ff&color=4f46e5&size=512";
+                    $cMain = resolve_upload_file($p['foto'] ?? '');
+                    $fMain = ($cMain && $cMain !== 'default_coach.jpg') ? 'admin/uploads/'.$cMain : "https://ui-avatars.com/api/?name=".urlencode($p['nama'])."&background=e0e7ff&color=4f46e5&size=512";
                     // Fallback berantai agar tidak blank
-                    $fHover1 = (!empty($p['foto_hover_1']) && file_exists('admin/uploads/'.$p['foto_hover_1'])) ? 'admin/uploads/'.$p['foto_hover_1'] : $fMain;
-                    $fHover2 = (!empty($p['foto_hover_2']) && file_exists('admin/uploads/'.$p['foto_hover_2'])) ? 'admin/uploads/'.$p['foto_hover_2'] : $fHover1;
+                    $cH1 = resolve_upload_file($p['foto_hover_1'] ?? '');
+                    $fHover1 = $cH1 ? 'admin/uploads/'.$cH1 : $fMain;
+                    $cH2 = resolve_upload_file($p['foto_hover_2'] ?? '');
+                    $fHover2 = $cH2 ? 'admin/uploads/'.$cH2 : $fHover1;
+                    $lisensiLabel = !empty($p['lisensi']) ? $p['lisensi'] : ($p['sertifikasi'] ?? '');
                     // Sedikit rotasi acak untuk efek polaroid organik
                     $rotates = ['-rotate-2', 'rotate-2', '-rotate-3', 'rotate-1'];
                     $rot = $rotates[$idx % 4];
@@ -456,7 +474,7 @@ try {
                     <div class="pt-5 text-center px-2">
                         <h4 class="font-black text-gray-900 text-lg tracking-tight line-clamp-1"><?= htmlspecialchars($p['nama']) ?></h4>
                         <p class="text-[#005A70] text-[10px] sm:text-xs font-bold mt-1.5 uppercase tracking-widest line-clamp-1"><?= htmlspecialchars($p['jabatan']) ?></p>
-                        <p class="text-gray-500 text-[11px] mt-2 line-clamp-1 italic font-medium"><?= htmlspecialchars($p['lisensi'] ?? '') ?></p>
+                        <p class="text-gray-500 text-[11px] mt-2 line-clamp-1 italic font-medium"><?= htmlspecialchars($lisensiLabel) ?></p>
                     </div>
                 </div>
                 <?php endforeach; else: ?>
@@ -470,7 +488,7 @@ try {
     <footer id="kontak" class="border-t border-slate-800/80 mt-12 bg-[#081223] relative z-10 pt-16 pb-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
             <div>
-                <img src="assets/logo.png?v=<?= time() ?>" alt="Swift SC Logo" class="h-16 mb-6" onerror="this.onerror=null; this.outerHTML='<span class=\'text-3xl font-black italic tracking-tighter text-white block mb-6\'>SWIFT<span class=\'text-cyan-500\'>_SC</span></span>';">
+                <img src="assets/logo.png?v=<?= $assetVer ?>" alt="Swift SC Logo" class="h-16 mb-6" onerror="this.onerror=null; this.outerHTML='<span class=\'text-3xl font-black italic tracking-tighter text-white block mb-6\'>SWIFT<span class=\'text-cyan-500\'>_SC</span></span>';">
                 <p class="text-sm text-slate-400">Mencetak atlet renang berprestasi dengan fasilitas dan metode kepelatihan terbaik di kelasnya. Jump in. let's swim!</p>
             </div>
             
@@ -530,7 +548,41 @@ try {
             });
             document.getElementById('loadMoreContainer').style.display = 'none';
         }
+
+        // Modal Detail Berita
+        function openBeritaModal(data) {
+            document.getElementById('modalBeritaImg').src = data.gambar;
+            document.getElementById('modalBeritaKat').textContent = data.kategori;
+            document.getElementById('modalBeritaTgl').textContent = data.tanggal;
+            document.getElementById('modalBeritaJudul').textContent = data.judul;
+            document.getElementById('modalBeritaIsi').textContent = data.isi;
+            document.getElementById('modalBerita').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeBeritaModal() {
+            document.getElementById('modalBerita').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
     </script>
+
+    <!-- MODAL DETAIL BERITA -->
+    <div id="modalBerita" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeBeritaModal()">
+        <div class="bg-[#111928] border border-[#374151] rounded-[2rem] max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
+            <button type="button" onclick="closeBeritaModal()" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/60 hover:bg-black text-white flex items-center justify-center font-bold text-xl">&times;</button>
+            <div class="h-64 sm:h-80 w-full overflow-hidden bg-slate-900">
+                <img id="modalBeritaImg" src="" alt="Berita" class="w-full h-full object-cover">
+            </div>
+            <div class="p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-3">
+                    <span id="modalBeritaKat" class="bg-[#008AAB] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider"></span>
+                    <span id="modalBeritaTgl" class="text-xs text-gray-400 font-bold uppercase tracking-widest"></span>
+                </div>
+                <h3 id="modalBeritaJudul" class="text-2xl font-black text-white mb-4 leading-snug"></h3>
+                <div id="modalBeritaIsi" class="text-gray-300 text-sm sm:text-base leading-relaxed whitespace-pre-line"></div>
+            </div>
+        </div>
+    </div>
     <?php include_once __DIR__ . '/includes/swal_helper.php'; ?>
 </body>
 </html>

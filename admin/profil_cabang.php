@@ -57,8 +57,9 @@ if($q_pelatih) $total_pelatih = mysqli_fetch_assoc($q_pelatih)['total'] ?? 0;
                 <div class="card overflow-hidden">
                     <div class="bg-gradient-to-r from-slate-800 to-slate-700 px-6 py-8">
                         <div class="flex items-center gap-4">
-                            <?php if(!empty($cabang_data['foto'])): ?>
-                                <img src="../uploads/<?= htmlspecialchars($cabang_data['foto']) ?>" class="w-16 h-16 rounded-xl object-cover border-2 border-white/20">
+                            <?php $cabang_foto = resolve_upload_file($cabang_data['foto'] ?? ''); ?>
+                            <?php if(!empty($cabang_foto)): ?>
+                                <img src="uploads/<?= htmlspecialchars($cabang_foto) ?>" class="w-16 h-16 rounded-xl object-cover border-2 border-white/20">
                             <?php else: ?>
                                 <div class="w-16 h-16 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center">
                                     <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>

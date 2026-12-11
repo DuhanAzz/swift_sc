@@ -12,16 +12,20 @@ $pesan = '';
 // Process slider upload
 if(isset($_POST['tambah_slider'])) {
     if(isset($_FILES['gambar_slider']) && $_FILES['gambar_slider']['error'] == 0) {
-        $ext = pathinfo($_FILES['gambar_slider']['name'], PATHINFO_EXTENSION);
-        $filename = 'slider_' . time() . '.' . $ext;
-        $target = '../admin/uploads/' . $filename;
-        if(move_uploaded_file($_FILES['gambar_slider']['tmp_name'], $target)) {
-            $judul = mysqli_real_escape_string($koneksi, $_POST['judul'] ?? '');
-            $subjudul = mysqli_real_escape_string($koneksi, $_POST['subjudul'] ?? '');
-            $link = mysqli_real_escape_string($koneksi, $_POST['link'] ?? '#');
-            $urutan = intval($_POST['urutan'] ?? 0);
-            mysqli_query($koneksi, "INSERT INTO slider (gambar, judul, subjudul, link, urutan, status) VALUES ('$filename', '$judul', '$subjudul', '$link', '$urutan', 'Aktif')");
-            $pesan = 'sukses';
+        if(validasi_gambar($_FILES['gambar_slider'])) {
+            $ext = strtolower(pathinfo($_FILES['gambar_slider']['name'], PATHINFO_EXTENSION));
+            $filename = 'slider_' . time() . '.' . $ext;
+            $target = '../admin/uploads/' . $filename;
+            if(move_uploaded_file($_FILES['gambar_slider']['tmp_name'], $target)) {
+                $judul = mysqli_real_escape_string($koneksi, $_POST['judul'] ?? '');
+                $subjudul = mysqli_real_escape_string($koneksi, $_POST['subjudul'] ?? '');
+                $link = mysqli_real_escape_string($koneksi, $_POST['link'] ?? '#');
+                $urutan = intval($_POST['urutan'] ?? 0);
+                mysqli_query($koneksi, "INSERT INTO slider (gambar, judul, subjudul, link, urutan, status) VALUES ('$filename', '$judul', '$subjudul', '$link', '$urutan', 'Aktif')");
+                $pesan = 'sukses';
+            }
+        } else {
+            $pesan = 'gagal_gambar';
         }
     }
 }
@@ -31,7 +35,10 @@ if(isset($_GET['hapus_slider'])) {
     $id = intval($_GET['hapus_slider']);
     $q = mysqli_query($koneksi, "SELECT gambar FROM slider WHERE id='$id'");
     if($q && $r = mysqli_fetch_assoc($q)) {
-        @unlink('../admin/uploads/' . $r['gambar']);
+        $fname = basename($r['gambar'] ?? '');
+        if($fname && file_exists('../admin/uploads/' . $fname)) {
+            @unlink('../admin/uploads/' . $fname);
+        }
     }
     mysqli_query($koneksi, "DELETE FROM slider WHERE id='$id'");
     $pesan = 'hapus';

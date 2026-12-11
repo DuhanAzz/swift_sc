@@ -91,9 +91,9 @@ include '../includes/koneksi.php';
         
         // Ambil Evaluasi Terakhir
         $q_eval = mysqli_query($koneksi, "
-            SELECT e.*, p.nama as nama_pelatih
+            SELECT e.*, COALESCE(p.username, 'Pelatih') as nama_pelatih
             FROM evaluasi_kualitatif e
-            LEFT JOIN member p ON e.pelatih_id = p.id
+            LEFT JOIN users p ON e.pelatih_id = p.id
             WHERE e.member_id = $member_id
             ORDER BY e.tanggal_evaluasi DESC LIMIT 1
         ");

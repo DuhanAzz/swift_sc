@@ -43,7 +43,9 @@ if (isset($_POST['tambah'])) {
 
 // PROSES EDIT
 if (isset($_POST['edit'])) {
-    $id = mysqli_real_escape_string($koneksi, $_POST['id']);
+    $id = (int)$_POST['id'];
+    $admin_pool_id = (int)($_SESSION['pool_id'] ?? 0);
+    $cabang_guard = $admin_pool_id > 0 ? " AND cabang_id='$admin_pool_id'" : "";
     $nama = mysqli_real_escape_string($koneksi, $_POST['nama']);
     $jenis_kelamin = mysqli_real_escape_string($koneksi, $_POST['jenis_kelamin']);
     if($jenis_kelamin == 'Laki-laki' || strtolower($jenis_kelamin) == 'laki-laki') $jenis_kelamin = 'L';
@@ -58,7 +60,7 @@ if (isset($_POST['edit'])) {
     $biaya_pendaftaran = isset($_POST['biaya_pendaftaran']) ? (int)$_POST['biaya_pendaftaran'] : 100000;
     $biaya_bulanan = isset($_POST['biaya_bulanan']) ? (int)$_POST['biaya_bulanan'] : 350000;
 
-    $q = mysqli_query($koneksi, "UPDATE member SET nama='$nama', jenis_kelamin='$jenis_kelamin', no_hp='$no_hp', cabang_id='$id_kolam', tingkatan_kelas='$tingkatan_kelas', pelatih_id=$pelatih_id, sekolah='$sekolah', biaya_pendaftaran=$biaya_pendaftaran, biaya_bulanan=$biaya_bulanan WHERE id='$id' ");
+    $q = mysqli_query($koneksi, "UPDATE member SET nama='$nama', jenis_kelamin='$jenis_kelamin', no_hp='$no_hp', cabang_id='$id_kolam', tingkatan_kelas='$tingkatan_kelas', pelatih_id=$pelatih_id, sekolah='$sekolah', biaya_pendaftaran=$biaya_pendaftaran, biaya_bulanan=$biaya_bulanan WHERE id='$id' $cabang_guard");
     if($q) {
         header("location:atlet.php?pesan=sukses_edit");
     } else {
@@ -68,10 +70,12 @@ if (isset($_POST['edit'])) {
 
 // PROSES RE-AKTIVASI
 if (isset($_GET['action']) && $_GET['action'] == 'reaktivasi' && isset($_GET['id'])) {
-    $id = mysqli_real_escape_string($koneksi, $_GET['id']);
+    $id = (int)$_GET['id'];
+    $admin_pool_id = (int)($_SESSION['pool_id'] ?? 0);
+    $cabang_guard = $admin_pool_id > 0 ? " AND cabang_id='$admin_pool_id'" : "";
     
     // 1. Kembalikan status member menjadi Aktif dan Unpaid agar memicu tagihan pendaftaran baru
-    $q1 = mysqli_query($koneksi, "UPDATE member SET status_aktif='Aktif', payment_status='Unpaid' WHERE id='$id'");
+    $q1 = mysqli_query($koneksi, "UPDATE member SET status_aktif='Aktif', payment_status='Unpaid' WHERE id='$id' $cabang_guard");
     
     // 2. Kosongkan semua tunggakan sesi (absensi) lama agar tidak menumpuk dengan tagihan baru
     $q2 = mysqli_query($koneksi, "UPDATE absensi SET status_bayar='Paid' WHERE member_id='$id' AND status_bayar='Unpaid'");

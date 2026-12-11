@@ -8,9 +8,9 @@ include '../includes/header.php';
 include '../includes/sidebar.php';
 include '../includes/koneksi.php';
 
-$tgl_mulai = isset($_GET['tgl_mulai']) ? $_GET['tgl_mulai'] : date('Y-m-01');
-$tgl_akhir = isset($_GET['tgl_akhir']) ? $_GET['tgl_akhir'] : date('Y-m-t');
-$filter_cabang = isset($_GET['cabang_id']) ? $_GET['cabang_id'] : '';
+$tgl_mulai = isset($_GET['tgl_mulai']) ? mysqli_real_escape_string($koneksi, $_GET['tgl_mulai']) : date('Y-m-01');
+$tgl_akhir = isset($_GET['tgl_akhir']) ? mysqli_real_escape_string($koneksi, $_GET['tgl_akhir']) : date('Y-m-t');
+$filter_cabang = isset($_GET['cabang_id']) ? (int)$_GET['cabang_id'] : '';
 
 // Ambil list cabang untuk dropdown
 $list_cabang = [];
@@ -67,6 +67,20 @@ if($q_rekap) {
     while($row = mysqli_fetch_assoc($q_rekap)) {
         $row['profit'] = $row['total_pemasukan'] - $row['total_pengeluaran'];
         $rekapitulasi[] = $row;
+    }
+}
+
+// --- Ambil Global Leaderboard (Performa Tercepat) ---
+$performances = [];
+$q_perf_sql = "SELECT p.*, m.nama as nama_atlet FROM performa p LEFT JOIN member m ON p.member_id = m.id WHERE 1=1";
+if (!empty($filter_cabang)) {
+    $q_perf_sql .= " AND p.cabang_id = '$filter_cabang'";
+}
+$q_perf_sql .= " ORDER BY p.waktu_ms ASC LIMIT 50";
+$q_perf_res = mysqli_query($koneksi, $q_perf_sql);
+if ($q_perf_res) {
+    while ($row = mysqli_fetch_assoc($q_perf_res)) {
+        $performances[] = $row;
     }
 }
 ?>

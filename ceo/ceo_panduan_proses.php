@@ -14,12 +14,15 @@ if (isset($_POST['upload_periodisasi'])) {
     if (isset($_FILES['file_pdf']) && $_FILES['file_pdf']['error'] == 0) {
         $file = $_FILES['file_pdf'];
         
-        // Validasi Ekstensi & Ukuran
+        // Validasi Ekstensi, MIME, & Ukuran
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         $max_size = 5 * 1024 * 1024; // 5 MB
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime = finfo_file($finfo, $file['tmp_name']);
+        finfo_close($finfo);
         
-        if ($ext !== 'pdf') {
-            $_SESSION['pesan'] = "Gagal: Format file harus PDF.";
+        if ($ext !== 'pdf' || $mime !== 'application/pdf') {
+            $_SESSION['pesan'] = "Gagal: Format file harus PDF yang valid.";
             header("Location: ceo_panduan_event.php");
             exit;
         }
@@ -61,11 +64,11 @@ if (isset($_POST['upload_periodisasi'])) {
 // 2. PROSES HAPUS DOKUMEN
 if (isset($_POST['hapus_dokumen'])) {
     $id = (int) $_POST['id'];
-    $file_pdf = $_POST['file_pdf'];
+    $file_pdf = basename($_POST['file_pdf'] ?? '');
     
     $path = '../admin/uploads/periodisasi/' . $file_pdf;
-    if (file_exists($path) && !empty($file_pdf)) {
-        unlink($path);
+    if (!empty($file_pdf) && file_exists($path)) {
+        @unlink($path);
     }
     
     $stmt = mysqli_prepare($koneksi, "DELETE FROM dokumen_periodisasi WHERE id = ?");

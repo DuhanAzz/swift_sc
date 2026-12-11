@@ -4,7 +4,9 @@ if (!isset($_SESSION['status']) || $_SESSION['status'] != "sudah_login" || $_SES
     header("location:../login.php"); 
     exit; 
 }
-include '../includes/header.php';
+// Disatukan ke Pusat Kendali CMS (ceo_cms_web.php) agar sesuai skema cms_landing terbaru
+header("Location: ceo_cms_web.php?tab=hero");
+exit;
 include '../includes/sidebar.php';
 include '../includes/koneksi.php';
 

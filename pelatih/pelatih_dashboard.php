@@ -22,19 +22,24 @@ $coach_foto = $pelatih_data ? $pelatih_data['foto'] : 'default_coach.jpg';
 $pesan_upload = '';
 if(isset($_POST['upload_foto'])) {
     if(isset($_FILES['foto_profil']) && $_FILES['foto_profil']['error'] == 0 && $coach_id > 0) {
-        $ext = pathinfo($_FILES['foto_profil']['name'], PATHINFO_EXTENSION);
-        $filename = 'coach_' . $coach_id . '_' . time() . '.' . $ext;
-        $target = '../admin/uploads/' . $filename;
-        if(move_uploaded_file($_FILES['foto_profil']['tmp_name'], $target)) {
-            // Hapus foto lama jika bukan default
-            if($coach_foto != 'default_coach.jpg' && file_exists('../admin/uploads/' . $coach_foto)) {
-                @unlink('../admin/uploads/' . $coach_foto);
+        if(validasi_gambar($_FILES['foto_profil'])) {
+            $ext = strtolower(pathinfo($_FILES['foto_profil']['name'], PATHINFO_EXTENSION));
+            $filename = 'coach_' . $coach_id . '_' . time() . '.' . $ext;
+            $target = '../admin/uploads/' . $filename;
+            if(move_uploaded_file($_FILES['foto_profil']['tmp_name'], $target)) {
+                // Hapus foto lama jika bukan default
+                $old_clean = basename($coach_foto ?? '');
+                if($old_clean && $old_clean != 'default_coach.jpg' && file_exists('../admin/uploads/' . $old_clean)) {
+                    @unlink('../admin/uploads/' . $old_clean);
+                }
+                mysqli_query($koneksi, "UPDATE pelatih SET foto='$filename' WHERE id='$coach_id'");
+                $coach_foto = $filename; // update for display
+                $pesan_upload = '<div class="p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 border border-green-200">Foto profil berhasil diperbarui!</div>';
+            } else {
+                $pesan_upload = '<div class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 border border-red-200">Gagal mengunggah foto.</div>';
             }
-            mysqli_query($koneksi, "UPDATE pelatih SET foto='$filename' WHERE id='$coach_id'");
-            $coach_foto = $filename; // update for display
-            $pesan_upload = '<div class="p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 border border-green-200">Foto profil berhasil diperbarui!</div>';
         } else {
-            $pesan_upload = '<div class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 border border-red-200">Gagal mengunggah foto.</div>';
+            $pesan_upload = '<div class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 border border-red-200">Format gambar tidak valid atau melebihi batas 5MB (JPG/PNG/GIF/WEBP).</div>';
         }
     }
 }
@@ -58,7 +63,7 @@ if($q_hadir) {
 
 // 3. Pencatatan Performa Terbaru (Oleh Pelatih Ini)
 $recent_performances = [];
-$q_perf = mysqli_query($koneksi, "SELECT p.*, m.nama as nama_atlet FROM performa p LEFT JOIN member m ON p.member_id = m.id WHERE p.cabang_id='$coach_cabang_id' AND p.recorded_by='$coach_id' ORDER BY p.tanggal_rekor DESC, p.id DESC LIMIT 3");
+$q_perf = mysqli_query($koneksi, "SELECT p.*, m.nama as nama_atlet FROM performa p LEFT JOIN member m ON p.member_id = m.id WHERE p.cabang_id='$coach_cabang_id' AND p.recorded_by='$coach_user_id' ORDER BY p.tanggal_rekor DESC, p.id DESC LIMIT 3");
 if($q_perf) {
     while($row = mysqli_fetch_assoc($q_perf)) {
         $recent_performances[] = $row;
@@ -92,7 +97,8 @@ if($q_perf) {
             
             <!-- Profil Singkat & Upload Foto -->
             <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
-                <img src="../admin/uploads/<?= htmlspecialchars($coach_foto) ?>" alt="Profil" class="w-12 h-12 rounded-full object-cover border border-slate-200" onerror="this.src='https://placehold.co/100x100?text=Foto'">
+                <?php $clean_coach_foto = resolve_upload_file($coach_foto) ?: 'default_coach.jpg'; ?>
+                <img src="../admin/uploads/<?= htmlspecialchars($clean_coach_foto) ?>" alt="Profil" class="w-12 h-12 rounded-full object-cover border border-slate-200" onerror="this.src='https://placehold.co/100x100?text=Foto'">
                 <div>
                     <p class="text-xs text-slate-500 font-semibold mb-1">Ganti Foto Profil</p>
                     <form action="" method="POST" enctype="multipart/form-data" class="flex items-center gap-2">
@@ -180,7 +186,7 @@ if($q_perf) {
                         <p class="text-xs text-gray-400"><?= htmlspecialchars($d['gaya_renang'] ?? '-'); ?> — <?= htmlspecialchars($d['jarak'] ?? '-'); ?>m</p>
                     </div>
                     <div class="text-right">
-                        <span class="font-mono text-sm font-bold text-algolia-navy"><?= htmlspecialchars($d['time_formatted'] ?? '-'); ?></span>
+                        <span class="font-mono text-sm font-bold text-algolia-navy"><?= htmlspecialchars($d['waktu_formatted'] ?? '-'); ?></span>
                         <p class="text-[10px] text-gray-400"><?= isset($d['tanggal_rekor']) ? date('d M Y', strtotime($d['tanggal_rekor'])) : '-'; ?></p>
                     </div>
                 </div>

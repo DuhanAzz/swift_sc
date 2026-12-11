@@ -6,8 +6,8 @@ if (!isset($_SESSION['status']) || $_SESSION['status'] != "sudah_login" || $_SES
 }
 include '../includes/koneksi.php';
 
-// Folder uploads
-$upload_dir = '../uploads/';
+// Folder uploads terstandarisasi ke admin/uploads/
+$upload_dir = __DIR__ . '/uploads/';
 if (!file_exists($upload_dir)) {
     mkdir($upload_dir, 0777, true);
 }
@@ -26,21 +26,21 @@ if (isset($_POST['update_profil'])) {
     $lokasi = mysqli_real_escape_string($koneksi, $_POST['lokasi']);
     $jam_operasional = mysqli_real_escape_string($koneksi, $_POST['jam_operasional']);
     $deskripsi = mysqli_real_escape_string($koneksi, $_POST['deskripsi']);
-    $foto_lama = $_POST['foto_lama'];
+    $foto_lama = basename($_POST['foto_lama'] ?? '');
     
     $foto_update = $foto_lama; // Fallback default
     
     // Cek apakah ada file foto baru yang diupload
     if(isset($_FILES['foto']) && $_FILES['foto']['error'] == 0){
         if (validasi_gambar($_FILES['foto'])) {
-            $ext = pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION);
+            $ext = strtolower(pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION));
             $foto_baru = 'cabang_' . time() . '.' . $ext;
             
             if (move_uploaded_file($_FILES['foto']['tmp_name'], $upload_dir . $foto_baru)) {
                 $foto_update = $foto_baru;
                 // Hapus foto lama jika ada
                 if (!empty($foto_lama) && file_exists($upload_dir . $foto_lama)) {
-                    unlink($upload_dir . $foto_lama);
+                    @unlink($upload_dir . $foto_lama);
                 }
             }
         } else {

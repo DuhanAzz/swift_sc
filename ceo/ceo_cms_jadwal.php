@@ -7,6 +7,13 @@ if (!isset($_SESSION['status']) || $_SESSION['status'] != "sudah_login" || $_SES
 include '../includes/header.php';
 include '../includes/sidebar.php';
 include '../includes/koneksi.php';
+$cabang_list = [];
+$q_cab_list = mysqli_query($koneksi, "SELECT id, nama_cabang FROM cabang ORDER BY nama_cabang ASC");
+if ($q_cab_list) {
+    while ($rc = mysqli_fetch_assoc($q_cab_list)) {
+        $cabang_list[] = $rc;
+    }
+}
 ?>
 
 <div class="lg:ml-[220px] pt-16 lg:pt-0 min-h-screen">
@@ -84,8 +91,14 @@ include '../includes/koneksi.php';
                             <form action="ceo_cms_jadwal_proses.php" method="POST">
                                 <input type="hidden" name="id" value="<?= $data['id']; ?>">
                                 <div class="mb-4">
-                                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Lokasi Kolam</label>
-                                    <input type="text" name="lokasi" value="<?= htmlspecialchars($data['lokasi']); ?>" class="w-full p-2 border rounded-lg focus:ring-orange-500" required>
+                                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Cabang Kolam</label>
+                                    <select name="cabang_id" class="w-full p-2 border rounded-lg focus:ring-orange-500" required>
+                                        <option value="">-- Pilih Cabang --</option>
+                                        <?php foreach($cabang_list as $cb): ?>
+                                            <option value="<?= $cb['id'] ?>" <?= ($data['cabang_id'] == $cb['id']) ? 'selected' : '' ?>><?= htmlspecialchars($cb['nama_cabang']) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <input type="hidden" name="lokasi" value="<?= htmlspecialchars($data['lokasi']); ?>">
                                 </div>
                                 <div class="mb-4">
                                     <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Hari Latihan</label>
@@ -130,8 +143,13 @@ include '../includes/koneksi.php';
         </div>
         <form action="ceo_cms_jadwal_proses.php" method="POST">
             <div class="mb-4">
-                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Lokasi Kolam</label>
-                <input type="text" name="lokasi" placeholder="Contoh: Ledhok Pereng" class="w-full p-2 border rounded-lg focus:ring-orange-500" required>
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Cabang Kolam</label>
+                <select name="cabang_id" class="w-full p-2 border rounded-lg focus:ring-orange-500" required>
+                    <option value="">-- Pilih Cabang --</option>
+                    <?php foreach($cabang_list as $cb): ?>
+                        <option value="<?= $cb['id'] ?>"><?= htmlspecialchars($cb['nama_cabang']) ?></option>
+                    <?php endforeach; ?>
+                </select>
             </div>
             <div class="mb-4">
                 <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Hari Latihan</label>

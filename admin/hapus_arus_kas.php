@@ -1,13 +1,15 @@
 <?php
-session_start();
-if (!isset($_SESSION['status']) || $_SESSION['status'] != "sudah_login" || $_SESSION['role'] != "admin") { 
-    exit("Unauthorized access");
-}
 include '../includes/koneksi.php';
+require_role(['admin', 'ceo'], true);
 
-$id = mysqli_real_escape_string($koneksi, $_GET['id']);
+$id = (int)($_GET['id'] ?? 0);
+$admin_pool_id = (int)($_SESSION['pool_id'] ?? 0);
 
-$q = mysqli_query($koneksi, "DELETE FROM cash_flows WHERE id='$id'");
+$sql = "DELETE FROM arus_kas WHERE id='$id'";
+if (strtolower($_SESSION['role']) === 'admin' && $admin_pool_id > 0) {
+    $sql .= " AND cabang_id='$admin_pool_id'";
+}
+$q = mysqli_query($koneksi, $sql);
 
 if($q) {
     header("location:arus_kas.php?pesan=sukses_hapus");

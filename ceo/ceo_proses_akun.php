@@ -1,5 +1,6 @@
 <?php
 include '../includes/koneksi.php';
+require_role(['ceo'], true);
 
 // === PROSES UNIFIED AKUN BARU ===
 if(isset($_POST['tambah_akun_baru'])){
@@ -14,12 +15,16 @@ if(isset($_POST['tambah_akun_baru'])){
         if($q) { header("location:ceo_manage_akun.php?pesan=sukses_admin"); }
         else { header("location:ceo_manage_akun.php?pesan=gagal"); }
     } else if($role_str == 'Pelatih') {
-        // Upload Foto
-        $foto_name = '';
+        // Upload Foto ke admin/uploads/ dengan validasi ketat
+        $foto_name = 'default_coach.jpg';
         if(isset($_FILES['foto_pelatih']) && $_FILES['foto_pelatih']['error'] == 0){
-            $ext = pathinfo($_FILES['foto_pelatih']['name'], PATHINFO_EXTENSION);
-            $foto_name = 'pelatih_' . time() . '.' . $ext;
-            move_uploaded_file($_FILES['foto_pelatih']['tmp_name'], '../uploads/' . $foto_name);
+            if(validasi_gambar($_FILES['foto_pelatih'])) {
+                $ext = strtolower(pathinfo($_FILES['foto_pelatih']['name'], PATHINFO_EXTENSION));
+                $foto_name = 'pelatih_' . time() . '.' . $ext;
+                move_uploaded_file($_FILES['foto_pelatih']['tmp_name'], '../admin/uploads/' . $foto_name);
+            } else {
+                header("location:ceo_manage_akun.php?pesan=gagal&msg=FormatGambarTidakValid"); exit;
+            }
         }
 
         // Simpan ke users untuk login
@@ -27,14 +32,14 @@ if(isset($_POST['tambah_akun_baru'])){
         $new_user_id = mysqli_insert_id($koneksi);
 
         // Simpan ke pelatih untuk data profil
-        $lisensi = mysqli_real_escape_string($koneksi, $_POST['lisensi']);
-        $no_hp = mysqli_real_escape_string($koneksi, $_POST['no_hp']); // digunakan sebagai jabatan/no_hp
+        $lisensi = mysqli_real_escape_string($koneksi, $_POST['lisensi'] ?? '');
+        $no_hp = mysqli_real_escape_string($koneksi, $_POST['no_hp'] ?? '');
         
         // Cek cabang nama
         $q_c = mysqli_query($koneksi, "SELECT nama_cabang FROM cabang WHERE id=$pool_id");
         $nama_c = ($q_c && $r = mysqli_fetch_assoc($q_c)) ? $r['nama_cabang'] : 'Pusat';
 
-        $q2 = mysqli_query($koneksi, "INSERT INTO pelatih (user_id, nama, sertifikasi, jabatan, id_kolam, cabang, foto) VALUES ('$new_user_id', '$name', '$lisensi', '$no_hp', $pool_id, '$nama_c', '$foto_name')");
+        $q2 = mysqli_query($koneksi, "INSERT INTO pelatih (user_id, nama, sertifikasi, lisensi, no_hp, jabatan, id_kolam, cabang, foto) VALUES ('$new_user_id', '$name', '$lisensi', '$lisensi', '$no_hp', 'Pelatih', $pool_id, '$nama_c', '$foto_name')");
         
         if($q1 && $q2) { header("location:ceo_manage_akun.php?pesan=sukses_pelatih"); }
         else { header("location:ceo_manage_akun.php?pesan=gagal"); }
